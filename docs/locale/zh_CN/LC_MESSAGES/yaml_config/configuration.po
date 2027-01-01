@@ -3228,5 +3228,5 @@ msgid "`color` (str/`\"#CC79A7\"`): Color of the markers and lines."
 msgstr "`color`（str/`\"#CC79A7\"`）：标记和线的颜色。"
 
 #: ../../source/yaml_config/configuration.md
-msgid "For `name: usv`, `backend: python` is the default. Set `vessel: wamv16` and `backend: native` with [usv-sim-core](https://github.com/CRobot7/usv-sim-core) installed to compute wave loads and vessel dynamics in C++ for the stock 400 kg hull. IR-SIM owns the clock. Omit `world.wave` for calm water."
-msgstr "对于 `name: usv`，默认使用 `backend: python`。安装 [usv-sim-core](https://github.com/CRobot7/usv-sim-core) 后，设置 `vessel: wamv16` 和 `backend: native`，即可用 C++ 计算原装 400 kg 船体的波浪载荷和动力学。IR-SIM 负责仿真时钟。省略 `world.wave` 表示静水。"
+msgid "For `name: usv`, `backend: python` is the default. With [usv-sim-core v1.1.0](https://github.com/CRobot7/usv-sim-core/releases/tag/v1.1.0), set `backend: native` to compute wave loads and dynamics in C++. Both backends read the same Fossen 3DOF twin-thruster parameters. Set `vessel` to `wamv`, `wamv16`, `monohull` or a vessel YAML path. IR-SIM owns the clock. Omit `world.wave` for calm water."
+msgstr "对于 `name: usv`，默认使用 `backend: python`。安装 [usv-sim-core v1.1.0](https://github.com/CRobot7/usv-sim-core/releases/tag/v1.1.0) 后，设置 `backend: native` 即可用 C++ 计算波浪载荷和动力学。两种后端读取相同的 Fossen 三自由度双推进器参数。`vessel` 可填 `wamv`、`wamv16`、`monohull` 或船型 YAML 路径。IR-SIM 负责仿真时钟。省略 `world.wave` 表示静水。"

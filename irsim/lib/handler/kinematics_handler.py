@@ -550,7 +550,7 @@ class UsvKinematics(KinematicsHandler):
 
     * ``vessel`` - spec name or path (default ``wamv`` -> irsim/vessels/wamv.yaml).
     * ``payload`` - add-on mass [kg] relative to empty (default 0).
-    * ``backend`` - python (default) or native (stock wamv16 only).
+    * ``backend`` - python (default) or native.
     * ``mass`` - absolute displacement [kg]; overrides ``payload`` when set.
     * ``twj_max`` / ``twj_min`` - per-jet thrust clip [N]; default from the vessel YAML.
     * ``xudot_frac`` - surge added-mass fraction of ``-m``.
@@ -604,9 +604,9 @@ class UsvKinematics(KinematicsHandler):
         self.vel_min = [self.model.twj_min, self.model.twj_min]
         self.default_mass = float(self.model.coeffs.m)
         if backend == "native":
-            from irsim.lib.algorithm.native_usv import NativeWamv16
+            from irsim.lib.algorithm.native_usv import NativeVessel
 
-            self.native = NativeWamv16(self.model)
+            self.native = NativeVessel(self.model)
 
     def prepare_native_step(self, field, t: float) -> None:
         """Bind to the current world, including after reset or wave replacement."""
@@ -614,16 +614,16 @@ class UsvKinematics(KinematicsHandler):
         self._wave_time = t
 
     def set_payload(self, payload: float = 0.0) -> None:
-        if self.native is not None and payload:
-            raise ValueError("Native WAM-V16 has fixed displacement")
         self.model.set_payload(payload)
         self.hull = self.model.hull
+        if self.native is not None:
+            self.native.bind(self.native.field)
 
     def set_displacement(self, mass: float) -> None:
-        if self.native is not None and mass != 400:
-            raise ValueError("Native WAM-V16 has fixed displacement")
         self.model.set_displacement(mass)
         self.hull = self.model.hull
+        if self.native is not None:
+            self.native.bind(self.native.field)
 
     def step(
         self, state: np.ndarray, velocity: np.ndarray, step_time: float

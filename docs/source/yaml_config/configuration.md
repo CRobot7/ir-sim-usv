@@ -116,7 +116,7 @@ In a combined configuration for multiple simulators, these keys may be nested un
   </details>
   <details>
   <summary><a class="yt-key" href="#p-o-kinematics">kinematics</a><span class="yt-type yt-t-dict">dict</span><span class="yt-note">motion model</span></summary>
-  <div class="yt-leaf"><a class="yt-key" href="#p-o-kinematics">backend</a><span class="yt-type yt-t-str">str</span><span class="yt-def">python</span><span class="yt-desc">usv: python | native (wamv16)</span></div>
+  <div class="yt-leaf"><a class="yt-key" href="#p-o-kinematics">backend</a><span class="yt-type yt-t-str">str</span><span class="yt-def">python</span><span class="yt-desc">usv: python | native</span></div>
   <div class="yt-body">
     <div class="yt-utabs">
       <input class="yt-utab-radio" type="radio" name="yt-v-kinematics" id="yt-v-kin-diff" checked>
@@ -1059,7 +1059,7 @@ env.step(env.robot.vel_world2body(world_vel))
 **`kinematics`** (`dict`, default: `None`)
 : Sets the kinematic model governing the object's movement.
 
-  For `name: usv`, `backend: python` is the default. Set `vessel: wamv16` and `backend: native` with [usv-sim-core](https://github.com/CRobot7/usv-sim-core) installed to compute wave loads and vessel dynamics in C++ for the stock 400 kg hull. IR-SIM owns the clock. Omit `world.wave` for calm water.
+  For `name: usv`, `backend: python` is the default. With [usv-sim-core v1.1.0](https://github.com/CRobot7/usv-sim-core/releases/tag/v1.1.0), set `backend: native` to compute wave loads and dynamics in C++. Both backends read the same Fossen 3DOF twin-thruster parameters. Set `vessel` to `wamv`, `wamv16`, `monohull` or a vessel YAML path. IR-SIM owns the clock. Omit `world.wave` for calm water.
 
   **Options:**
   - `'diff'`: Differential drive robot, suitable for robots that can rotate in place (e.g., two-wheel robots). This type of robot is controlled by linear and angular velocity. Optional parameters:

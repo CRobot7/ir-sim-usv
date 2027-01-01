@@ -1,4 +1,4 @@
-"""End-to-end checks for the optional native WAM-V16 backend."""
+"""End-to-end checks for the optional native USV backend."""
 
 from pathlib import Path
 
@@ -17,10 +17,6 @@ def test_default_and_unsupported_backend():
     assert UsvKinematics("usv").backend == "python"
     with pytest.raises(ValueError, match="backend"):
         UsvKinematics("usv", backend="typo")
-    with pytest.raises(ValueError, match="stock"):
-        UsvKinematics("usv", backend="native", vessel="wamv")
-    with pytest.raises(ValueError, match="stock"):
-        UsvKinematics("usv", backend="native", vessel="wamv16", twj_max=800)
 
 
 @pytest.mark.parametrize("waves", [True, False])
@@ -86,19 +82,60 @@ def test_mixed_backends(tmp_path):
     config = yaml.safe_load(SCENE.read_text())
     config["robot"] = [
         {
-            "kinematics": {"name": "usv", "vessel": "wamv16", "backend": backend},
+            "kinematics": {"name": "usv", "vessel": vessel, "backend": backend},
             "state": [12, y, 0, 0, 0, 0],
         }
-        for backend, y in zip(("python", "native", "native"), (8, 20, 32), strict=True)
+        for backend, vessel, y in [
+            ("python", "wamv16", 8),
+            ("native", "wamv", 20),
+            ("native", "monohull", 32),
+        ]
     ]
     path = tmp_path / "mixed.yaml"
     path.write_text(yaml.safe_dump(config))
     env = irsim.make(str(path), headless=True)
     try:
-        expected = [env.wave_wrench(robot) for robot in env.robot_list]
+        field = WaveField(seed=7)
+        expected = [
+            field.wrench(
+                robot.state[:3].ravel(), robot.state[3:].ravel(), robot.kf.hull, 0.0
+            )
+            for robot in env.robot_list
+        ]
         assert len(expected) == 3
         env.step([np.array([[100.0], [105.0]]) for _ in expected])
         for robot, tau in zip(env.robot_list, expected, strict=True):
             np.testing.assert_allclose(robot.kf.tau_env, tau, atol=1e-8)
     finally:
         env.end(0)
+
+
+@pytest.mark.parametrize(
+    "vessel", ["wamv", "wamv16", "monohull", str(SCENE.with_name("custom_boat.yaml"))]
+)
+def test_parameterized_native(vessel):
+    core = pytest.importorskip("usv_core")
+    field = WaveField(seed=7)
+    kf = UsvKinematics("usv", backend="native", vessel=vessel, twj_max=28)
+    kf.prepare_native_step(field, 3.25)
+    rng = np.random.default_rng(74)
+    states = rng.normal(size=(128, 6))
+    commands = rng.uniform(-500, 800, (128, 2))
+    for change in (None, "payload", "displacement"):
+        if change == "payload":
+            kf.set_payload(12)
+        if change == "displacement":
+            kf.set_displacement(kf.default_mass + 5)
+        tau = field.wrench_many(
+            states[:, :3], states[:, 3:], [kf.hull] * len(states), 3.25
+        )
+        expected = np.array(
+            [
+                np.concatenate(kf.model.step_eta_nu(s[:3], s[3:], u, 0.05, w))
+                for s, u, w in zip(states, commands, tau, strict=True)
+            ]
+        )
+        result, loads = kf.native.core.step(states, commands, 3.25, wrench=True)
+        np.testing.assert_allclose(loads, tau, atol=1e-8, rtol=0)
+        np.testing.assert_allclose(result, expected, atol=1e-10, rtol=0)
+    assert core.Vessel.from_yaml(vessel).step(states, commands, 0).shape == states.shape

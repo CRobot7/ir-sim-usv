@@ -5,9 +5,9 @@ WAM-V 无人船仿真（基于 [IR-SIM](https://github.com/hanruihua/ir-sim)）�
 场景 YAML 都在 `usage/27usv_world/`。换船、开浪、开雷达**只改 YAML**，Fossen `M/C/D` 公式不用动。
 
 <a id="native-usv"></a>
-## 可选 C++ 后端 · WAM-V16
+## 可选 C++ 后端 · Fossen 三自由度无人艇
 
-仅使用原 Python 仿真时，直接跳到[运行](#运行)。需要 C++ 加速时，安装本仓库和 [usv-sim-core v1.0.0](https://github.com/CRobot7/usv-sim-core/releases/tag/v1.0.0)。使用 Python 3.10+ 的独立虚拟环境，以下命令在同一环境中执行。若从 GitHub 下载了本仓库的 ZIP，解压后进入根目录，从第三条命令开始。
+仅使用原 Python 仿真时，直接跳到[运行](#运行)。需要 C++ 加速时，安装本仓库和 [usv-sim-core v1.1.0](https://github.com/CRobot7/usv-sim-core/releases/tag/v1.1.0)。使用 Python 3.10+ 的独立虚拟环境，以下命令在同一环境中执行。若从 GitHub 下载了本仓库的 ZIP，解压后进入根目录，从第三条命令开始。
 
 ~~~sh
 git clone https://github.com/CRobot7/ir-sim-usv.git
@@ -19,13 +19,13 @@ python -m pip install .
 
 ~~~sh
 # Windows x64
-python -m pip install https://github.com/CRobot7/usv-sim-core/releases/download/v1.0.0/usv_sim_core-1.0.0-py3-none-win_amd64.whl
+python -m pip install https://github.com/CRobot7/usv-sim-core/releases/download/v1.1.0/usv_sim_core-1.1.0-py3-none-win_amd64.whl
 
 # Linux x86-64
-python -m pip install https://github.com/CRobot7/usv-sim-core/releases/download/v1.0.0/usv_sim_core-1.0.0-py3-none-linux_x86_64.whl
+python -m pip install https://github.com/CRobot7/usv-sim-core/releases/download/v1.1.0/usv_sim_core-1.1.0-py3-none-linux_x86_64.whl
 
 # 从源码编译
-python -m pip install https://github.com/CRobot7/usv-sim-core/archive/refs/tags/v1.0.0.zip
+python -m pip install https://github.com/CRobot7/usv-sim-core/archive/refs/tags/v1.1.0.zip
 ~~~
 
 在本仓库根目录执行无窗口自检，无需 GPU、Unity 或键盘依赖。
@@ -47,7 +47,19 @@ robot:
 - **时钟与计算**　正常内部步进时只调用 `env.step(...)`。IR-SIM 根据 YAML 一次生成波浪分量。C++ 使用当前仿真时刻计算波浪力、力矩、双推进器限幅及三自由度积分，并提供波面高度。IR-SIM 继续管理控制、碰撞、传感器和显示。删除整个 `world.wave` 块即可切换静水。
 - **如何读数**　`env.robot.kf.tau_env` 为最近一次积分使用的体轴波浪载荷，静水为 `None`。`env.wave_wrench()` 在当前艇态和时刻重新查询，静水返回零。`env.wave.elevation(x,y,t)` 查询波高，仅在有波浪场时使用。禁止重复叠加波浪载荷。
 - **多艇与回放**　同一场景可混用两种后端。启用原生船时，共用波浪场的波高由 C++ 查询，Python 船仍按原算法计算受力。长时间带浪开环对微小误差敏感，跨端回放请共享同一份时间和状态，避免两端独立积分。外部步进模式仍由外部写入状态。
-- **适用范围**　目前仅支持内置 400 kg WAM-V16 的固定参数。变更水动力系数、船型或排水量时请使用 `backend: python`。不填后端默认 Python。若显式启用原生后端但未装库或参数不匹配，程序会报错。不要用上游 PyPI 版 ir-sim 覆盖本仓库安装。
+- **适用范围**　默认使用 Python。仅显式启用 `backend: native` 时需要安装 v1.1.0。旧版 1.0 用户请按上面的命令升级。其他运动模型无需安装本库。
+
+### 用同一份 YAML 切换船型
+
+`vessel` 可选 `wamv`（WAM-V14）、`wamv16`（默认 400 kg）或 `monohull`。也可复制[自定义船型示例](usage/27usv_world/custom_boat.yaml)，从仓库根目录运行时把场景里的 `robot.kinematics` 一行换成下面这行。
+
+~~~yaml
+  kinematics: {name: usv, vessel: usage/27usv_world/custom_boat.yaml, backend: native}
+~~~
+
+路径相对于程序工作目录，也可用绝对路径。示例参数仅供演示。按实船标定几何尺寸、载重、水动力系数、波浪采样点和推力上下限。修改后重新创建环境，无需重新编译。两个后端共用 IR-SIM 的参数解析。运行中用 `env.robot.kf.set_payload(kg)` 或 `set_displacement(kg)` 更新时，仍按船型原有规则处理载重上限和吃水。
+
+仅适用于现有 Fossen 三自由度、双推进器模型。新增运动方程、自由度或推进器布局仍需扩展代码。
 
 ## 运行
 
