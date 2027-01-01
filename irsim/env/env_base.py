@@ -340,6 +340,8 @@ class EnvBase:
         """Set env reference on all objects for param access."""
         for obj in self._objects:
             obj._env = self
+            if getattr(obj.kf, "native", None) is not None:
+                obj.kf.prepare_native_step(self.wave, self._world.time_s)
 
     @bind_env
     @normalize_actions
@@ -464,8 +466,15 @@ class EnvBase:
             for obj in self.objects
             if obj.kinematics == "usv" and hasattr(obj.kf, "tau_env")
         ]
+        python_usvs = []
         for obj in usvs:
             obj.kf.tau_env = None
+            if getattr(obj.kf, "native", None) is not None:
+                # Native step computes the load and integrates once, after command clipping.
+                obj.kf.prepare_native_step(wf, self._world.time_s)
+            else:
+                python_usvs.append(obj)
+        usvs = python_usvs
         if wf is None or not usvs:
             return
         t = self._world.time_s
@@ -1830,6 +1839,9 @@ class EnvBase:
         eta[: min(3, state.size)] = state[:3]
         if state.size >= 6:
             nu = state[3:6]
+        if getattr(robot.kf, "native", None) is not None:
+            robot.kf.native.bind(wf)
+            return robot.kf.native.core.wrench(state[:6], self._world.time_s)
         return wf.wrench(eta, nu, robot.kf.hull, self._world.time_s)
 
     @property

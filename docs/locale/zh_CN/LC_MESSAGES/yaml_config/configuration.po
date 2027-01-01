@@ -3226,3 +3226,7 @@ msgstr "`alpha`（float/`0.9`）：绘制的透明度。"
 #: ../../source/yaml_config/configuration.md:1437
 msgid "`color` (str/`\"#CC79A7\"`): Color of the markers and lines."
 msgstr "`color`（str/`\"#CC79A7\"`）：标记和线的颜色。"
+
+#: ../../source/yaml_config/configuration.md
+msgid "For `name: usv`, `backend: python` is the default. Set `vessel: wamv16` and `backend: native` with [usv-sim-core](https://github.com/CRobot7/usv-sim-core) installed to compute wave loads and vessel dynamics in C++ for the stock 400 kg hull. IR-SIM owns the clock. Omit `world.wave` for calm water."
+msgstr "对于 `name: usv`，默认使用 `backend: python`。安装 [usv-sim-core](https://github.com/CRobot7/usv-sim-core) 后，设置 `vessel: wamv16` 和 `backend: native`，即可用 C++ 计算原装 400 kg 船体的波浪载荷和动力学。IR-SIM 负责仿真时钟。省略 `world.wave` 表示静水。"

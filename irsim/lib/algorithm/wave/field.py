@@ -31,6 +31,7 @@ class WaveField:
         rho: float = RHO,
         g: float = G,
     ) -> None:
+        self.native_core = None
         self.Hs = float(Hs)
         self.Tp = None if Tp is None else float(Tp)
         self.heading = float(heading)
@@ -90,6 +91,14 @@ class WaveField:
         """Free-surface elevation [m] at world ``(x, y)`` and time ``t``."""
         x_a = np.asarray(x, dtype=float)[..., None]
         y_a = np.asarray(y, dtype=float)[..., None]
+        if self.native_core is not None:
+            xy = np.stack(np.broadcast_arrays(x_a[..., 0], y_a[..., 0]), axis=-1)
+            if not xy.size:
+                return np.empty(xy.shape[:-1])
+            result = self.native_core.elevation(xy.reshape(-1, 2), t).reshape(
+                xy.shape[:-1]
+            )
+            return float(result) if result.ndim == 0 else result
         eta = np.sum(self.zeta_a * np.cos(self._phase(x_a, y_a, t)), axis=-1)
         if eta.ndim == 0:
             return float(eta)

@@ -116,6 +116,7 @@ In a combined configuration for multiple simulators, these keys may be nested un
   </details>
   <details>
   <summary><a class="yt-key" href="#p-o-kinematics">kinematics</a><span class="yt-type yt-t-dict">dict</span><span class="yt-note">motion model</span></summary>
+  <div class="yt-leaf"><a class="yt-key" href="#p-o-kinematics">backend</a><span class="yt-type yt-t-str">str</span><span class="yt-def">python</span><span class="yt-desc">usv: python | native (wamv16)</span></div>
   <div class="yt-body">
     <div class="yt-utabs">
       <input class="yt-utab-radio" type="radio" name="yt-v-kinematics" id="yt-v-kin-diff" checked>
@@ -1057,6 +1058,8 @@ env.step(env.robot.vel_world2body(world_vel))
 (p-o-kinematics)=
 **`kinematics`** (`dict`, default: `None`)
 : Sets the kinematic model governing the object's movement.
+
+  For `name: usv`, `backend: python` is the default. Set `vessel: wamv16` and `backend: native` with [usv-sim-core](https://github.com/CRobot7/usv-sim-core) installed to compute wave loads and vessel dynamics in C++ for the stock 400 kg hull. IR-SIM owns the clock. Omit `world.wave` for calm water.
 
   **Options:**
   - `'diff'`: Differential drive robot, suitable for robots that can rotate in place (e.g., two-wheel robots). This type of robot is controlled by linear and angular velocity. Optional parameters:
